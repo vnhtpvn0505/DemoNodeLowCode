@@ -1,0 +1,57 @@
+.header{
+  background-color:#333333;
+  height:5vh;
+  display:flex;
+  align-items:center;
+}
+section{
+  height:90vh;
+   display:flex;
+  justify-content :center;
+  
+}
+footer{
+  background-color:yellow;
+  height:5vh;
+}
+
+
+.logo,.btn-group {
+  width:25%;
+  color:#fff
+}
+.menu {
+  width:50%;
+  background-color:cyan;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+/* Flexbox- Card */
+.card {
+  width:100%;
+  height:250px;
+  display:flex;
+  
+  flex-direction:column;
+  
+}
+.card .thumnail{
+  display:flex;
+  padding: 24px 0;
+  justify-content: center;
+  background:green;
+  width:600px;
+  height:100px
+  
+}
+.card .thumnail img{
+   width:100px;
+   height:100px;
+   background: yellow;
+   border-radius:999px;
+}
+.title h3 {
+   color:red
+}

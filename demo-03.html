@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>12 Nguyên tắc Animation — UI Demo (Minimal Modern)</title>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+
+<style>
+  /* ---------- Theme (minimal, bright) ---------- */
+  :root{
+    --bg:#333;
+    --panel:#fff;
+    --muted:#6b7280;
+    --accent:#0ea5a4; /* teal-like */
+    --accent-2:#2563eb; /* blue */
+    --text:#0f1724;
+    --glass: rgba(15,23,36,0.03);
+    --card-shadow: 0 8px 24px rgba(12,24,40,0.06);
+    --radius:14px;
+    --container:1100px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.45;
+  }
+
+  header{
+    max-width:var(--container);
+    margin:36px auto 8px;
+    padding:0 20px;
+    text-align:center;
+  }
+  header h1{
+    margin:0; font-weight:700; font-size:26px; color:#fff;
+  }
+  header p{ margin:8px 0 0; color:var(--muted); font-size:14px; }
+
+  main{ max-width:var(--container); margin:22px auto 80px; padding:0 20px; display:flex; flex-direction:column; gap:18px; }
+
+  /* section full width card */
+  section.principle{
+    width:100%;
+    display:flex;
+    gap:28px;
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:22px;
+    align-items:flex-start;
+    box-shadow:var(--card-shadow);
+    border:1px solid var(--glass);
+  }
+
+  /* layout: left is demo stage, right is content */
+  .stage-wrap{ width:420px; min-width:300px; display:flex; flex-direction:column; gap:12px; }
+  .stage-label{ font-size:13px; color:var(--muted); }
+  .stage{
+    height:150px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(2,6,23,0.02), rgba(2,6,23,0.01));
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+    border:1px solid rgba(2,6,23,0.03);
+  }
+  .stage .helper{ position:absolute; left:12px; top:12px; font-size:12px; color:var(--muted) }
+
+  .content{ flex:1; display:flex; flex-direction:column; gap:10px; min-width:360px; }
+  .title{ margin:0; font-size:18px; color:var(--text); font-weight:700; }
+  .explain{ margin:0; color:var(--muted); font-size:14px; }
+  .ui-demo{
+    margin-top:12px;
+    background:var(--glass);
+    border-radius:10px;
+    padding:14px;
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+  }
+  .ui-desc{ width:100%; font-size:13px; color:var(--muted); margin-top:6px; }
+
+  /* ---------- UI components styles ---------- */
+  .btn {
+    background:linear-gradient(180deg,var(--accent), #059669);
+    color:white; border:none; padding:10px 16px; border-radius:10px; font-weight:600; cursor:pointer;
+    box-shadow: 0 8px 18px rgba(14,165,164,0.12);
+  }
+  .btn-ghost {
+    background:transparent; border:1px solid rgba(15,23,36,0.06); color:var(--text); padding:8px 14px; border-radius:10px; cursor:pointer;
+  }
+  .card-ui {
+    min-width:220px; padding:12px 14px; border-radius:10px; background:linear-gradient(180deg,#fff,#fbfdff); box-shadow:0 8px 20px rgba(12,24,40,0.06);
+  }
+  .avatar {
+    width:56px;height:56px;border-radius:12px;background:linear-gradient(180deg,#7dd3fc,#38bdf8);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#042f34;
+  }
+  .toggle {
+    width:52px;height:30px;background:#f1f5f9;border-radius:20px;padding:3px;display:flex;align-items:center;cursor:pointer;border:1px solid rgba(2,6,23,0.04)
+  }
+  .toggle .dot { width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 6px 16px rgba(2,6,23,0.06); transform:translateX(0); transition:all .28s;}
+  .pill { background:linear-gradient(90deg,#f97316,#fb7185); color:white; padding:8px 12px; border-radius:999px; font-weight:700; }
+  .badge {
+    background:#e6f6f6; color:#064e4e; padding:8px 11px; border-radius:999px; font-weight:700;
+  }
+  .ghost-card { padding:10px 12px; border-radius:10px; border:2px dashed rgba(0, 0, 0, 1); color:var(--muted); }
+
+  /* step progress */
+  .steps { display:flex; gap:10px; align-items:center; }
+  .step { width:18px; height:18px; border-radius:50%; background:#eef2ff; border:1px solid rgba(37,99,235,0.12) }
+
+  /* like button */
+  .like { display:inline-flex; gap:8px; align-items:center; padding:10px 12px; border-radius:10px; border:none; background:transparent; cursor:pointer; color:var(--muted); }
+  .like .heart { width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#fee2e2,#fecaca); display:flex;align-items:center;justify-content:center;font-weight:700; color:#7f1d1d; }
+
+  /* 3D card preview */
+  .card-3d { width:220px; height:110px; border-radius:12px; background:linear-gradient(180deg,#fff,#f8fafc); display:flex; align-items:center; justify-content:center; box-shadow:0 20px 40px rgba(2,6,23,0.06)}
+  .ui-mini { font-size:13px; color:var(--muted); }
+
+  /* small responsive */
+  @media (max-width:1000px){
+    section.principle{ flex-direction:column; gap:14px; padding:18px }
+    .stage-wrap{ width:100%; min-width:unset }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>12 Nguyên tắc Animation — UI Demo</h1>
+  
+</header>
+
+<main>
+
+  <!-- 1 Squash & Stretch -->
+  <section class="principle" id="p1">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage1">
+        <div id="ball1" style="width:84px;height:84px;border-radius:50%;background:linear-gradient(180deg,#ffb4b4,#ff6b6b)"></div>
+        <div class="helper">Squash & Stretch</div>
+      </div>
+      <div class="stage-label">Ứng dụng: nút/ avatar nhún khi click</div>
+    </div>
+    <div class="content">
+      <h3 class="title">1. Squash & Stretch</h3>
+      <p class="explain">Tạo cảm giác khối lượng và đàn hồi bằng cách kéo/ nén đối tượng khi chuyển động. Trong UI, dùng cho nút, avatar, hoặc card khi tương tác để tăng tính phản hồi.</p>
+      <div class="ui-demo">
+        <button class="btn" id="ui1_btn">Nhấn thử</button>
+        <div class="ui-desc">Nút bounce & squash khi click (cảm giác lực, rõ ràng và nhẹ nhàng).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Anticipation -->
+  <section class="principle" id="p2">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage2">
+        <div id="box2" style="width:56px;height:56px;border-radius:12px;background:linear-gradient(180deg,#ffd8a8,#f59e0b)"></div>
+        <div class="helper">Anticipation</div>
+      </div>
+      <div class="stage-label">Ứng dụng: báo trước UI action</div>
+    </div>
+    <div class="content">
+      <h3 class="title">2. Anticipation</h3>
+      <p class="explain">Trước hành động chính, tạo một động tác “chuẩn bị” nhỏ để báo hiệu thay đổi sẽ xảy ra. Trong UI, dùng cho modal, CTA hoặc icon động.</p>
+      <div class="ui-demo">
+        <button class="btn-ghost" id="ui2_btn">Mở Modal</button>
+        <div class="ui-desc">Nút nghiêng/ lùi nhẹ trước khi mở modal (tăng dự đoán).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Staging -->
+  <section class="principle" id="p3">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage3">
+        <div id="panel3" style="width:110px;height:80px;border-radius:10px;background:linear-gradient(180deg,#d1fae5,#10b981)"></div>
+        <div class="helper">Staging</div>
+      </div>
+      <div class="stage-label">Ứng dụng: spotlight / focus</div>
+    </div>
+    <div class="content">
+      <h3 class="title">3. Staging</h3>
+      <p class="explain">Sắp đặt để thu hút sự chú ý vào hành động/ nội dung chính bằng bố cục, đối lập màu hoặc motion. Trong UI, ứng dụng cho toast, modal, spotlight highlight.</p>
+      <div class="ui-demo">
+        <div class="card-ui" id="ui3_card">
+          <strong>Thông báo quan trọng</strong>
+          <div class="ui-mini">Nhấn để hiện thêm</div>
+        </div>
+        <div class="ui-desc">Card được làm nổi bật nhẹ bằng scale/opacity khi vào view (staging).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Straight Ahead & Pose-to-Pose -->
+  <section class="principle" id="p4">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage4">
+        <div id="dot4" style="width:20px;height:20px;border-radius:50%;background:#60a5fa"></div>
+        <div class="helper">Straight / Pose</div>
+      </div>
+      <div class="stage-label">Ứng dụng: keyframe vs frame-by-frame</div>
+    </div>
+    <div class="content">
+      <h3 class="title">4. Straight Ahead & Pose-to-Pose</h3>
+      <p class="explain">Hai phương pháp tạo chuyển động: vẽ liên tục (tự do) hoặc đặt các key-pose rồi nội suy. UI dùng key poses cho micro-interaction để dễ quản lý.</p>
+      <div class="ui-demo">
+        <div class="steps" id="ui4_steps">
+          <div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div>
+        </div>
+        <div class="ui-desc">Progress steps highlight theo kiểu pose-to-pose (key steps rõ rệt).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Follow Through & Overlapping -->
+  <section class="principle" id="p5">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage5">
+        <div id="arm5" style="width:18px;height:80px;background:linear-gradient(180deg,#fca5a5,#fb7185);border-radius:10px;position:absolute;left:50%;transform:translateX(-50%);bottom:18px"></div>
+        <div class="helper">Follow Through</div>
+      </div>
+      <div class="stage-label">Ứng dụng: quán tính UI</div>
+    </div>
+    <div class="content">
+      <h3 class="title">5. Follow Through & Overlapping</h3>
+      <p class="explain">Các phần khác của đối tượng (đuôi, tóc, shadow) tiếp tục chuyển động sau khi hành động chính dừng, tạo quán tính. UI: menu/ toast có phần nội dung trễ follow.</p>
+      <div class="ui-demo">
+        <div class="card-ui" id="ui5_toast">
+          <strong>Thông báo</strong><div class="ui-mini">Nội dung xuất hiện với slight overlap</div>
+        </div>
+        <div class="ui-desc">Toast xuất hiện, phần shadow & nội dung có follow-through để cảm giác mềm mại.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Slow In & Slow Out -->
+  <section class="principle" id="p6">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage6">
+        <div id="dot6" style="width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#93c5fd,#60a5fa)"></div>
+        <div class="helper">Slow In & Out</div>
+      </div>
+      <div class="stage-label">Ứng dụng: easing mượt</div>
+    </div>
+    <div class="content">
+      <h3 class="title">6. Slow In & Slow Out</h3>
+      <p class="explain">Chậm ở đầu và cuối, nhanh ở giữa — easing cơ bản làm chuyển động tự nhiên. Ứng dụng: dropdown, modal, hover effect.</p>
+      <div class="ui-demo">
+        <button class="btn" id="ui6_btn">Hover thử</button>
+        <div class="ui-desc">Button hover với ease-in-out mượt, có scale nhẹ & shadow.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Arc -->
+  <section class="principle" id="p7">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage7">
+        <div id="ball7" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#fda4af,#fb7185)"></div>
+        <div class="helper">Arcs</div>
+      </div>
+      <div class="stage-label">Ứng dụng: motion curve</div>
+    </div>
+    <div class="content">
+      <h3 class="title">7. Arc</h3>
+      <p class="explain">Chuyển động tự nhiên thường theo đường cong (arc). UI: icon bay vào/thoát theo curve, tooltip di chuyển mềm mại.</p>
+      <div class="ui-demo">
+        <div class="ghost-card" id="ui7_tooltip">Tooltip preview</div>
+        <div class="ui-desc">Tooltip/ icon di chuyển theo arc khi xuất hiện.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Secondary Action -->
+  <section class="principle" id="p8">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage8">
+        <div id="main8" style="width:62px;height:62px;border-radius:12px;background:linear-gradient(180deg,#bbf7d0,#34d399)"></div>
+        <div id="sec8" style="width:28px;height:28px;border-radius:8px;background:linear-gradient(180deg,#bbf7d0,#10b981);position:absolute;right:18px;bottom:18px"></div>
+        <div class="helper">Secondary Action</div>
+      </div>
+      <div class="stage-label">Ứng dụng: hành động phụ kèm theo</div>
+    </div>
+    <div class="content">
+      <h3 class="title">8. Secondary Action</h3>
+      <p class="explain">Hành động phụ bổ trợ hành động chính (ví dụ badge hoặc shadow di chuyển theo nhân vật). UI: avatar + status badge chuyển động phụ.</p>
+      <div class="ui-demo">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="avatar" id="ui8_avatar">A</div>
+          <div>
+            <div style="font-weight:700">Nguyễn Bình</div>
+            <div class="ui-mini">Active</div>
+          </div>
+        </div>
+        <div class="ui-desc">Avatar main bounce, badge/indicator follow nhẹ (secondary).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 Timing -->
+  <section class="principle" id="p9">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage9">
+        <div id="tim9" style="width:42px;height:42px;border-radius:8px;background:linear-gradient(180deg,#ffd79e,#f59e0b)"></div>
+        <div class="helper">Timing</div>
+      </div>
+      <div class="stage-label">Ứng dụng: nhịp & frame</div>
+    </div>
+    <div class="content">
+      <h3 class="title">9. Timing</h3>
+      <p class="explain">Timing điều khiển cảm giác: nhanh = nhẹ, chậm = nặng. Trong UI, timing tốt giúp micro-interactions có cảm xúc phù hợp.</p>
+      <div class="ui-demo">
+        <div class="card-ui" id="ui9_progress" style="min-width:260px">
+          <div style="height:8px;background:#eef2ff;border-radius:6px;overflow:hidden">
+            <div id="ui9_bar" style="width:0%;height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb)"></div>
+          </div>
+          <div class="ui-mini" style="margin-top:8px">Loading with fine-tuned timing</div>
+        </div>
+        <div class="ui-desc">Progress bar chạy theo timing để cảm nhận trọng lượng.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 Exaggeration -->
+  <section class="principle" id="p10">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage10">
+        <div id="ex10" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(180deg,#c7b3ff,#a78bfa)"></div>
+        <div class="helper">Exaggeration</div>
+      </div>
+      <div class="stage-label">Ứng dụng: nhấn mạnh trạng thái</div>
+    </div>
+    <div class="content">
+      <h3 class="title">10. Exaggeration</h3>
+      <p class="explain">Phóng đại chuyển động hoặc trạng thái để tăng hiệu ứng cảm xúc. UI: success badge hoặc CTA phồng lớn để gây chú ý.</p>
+      <div class="ui-demo">
+        <div class="pill" id="ui10_pill">Added</div>
+        <div class="ui-desc">Badge phồng/ pop khi trigger success (exaggeration có giới hạn).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 Solid Drawing -->
+  <section class="principle" id="p11">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage11">
+        <div id="cube11" style="width:80px;height:44px;border-radius:10px;background:linear-gradient(180deg,#ce2c2c,#fb7185)"></div>
+        <div class="helper">Solid Drawing</div>
+      </div>
+      <div class="stage-label">Ứng dụng: cảm giác 3D & phối cảnh</div>
+    </div>
+    <div class="content">
+      <h3 class="title">11. Solid Drawing</h3>
+      <p class="explain">Giữ cảm giác khối/chiều sâu khi thiết kế chuyển động. UI: card tilt/3D khi hover, giữ phối cảnh tự nhiên.</p>
+      <div class="ui-demo">
+        <div class="card-3d" id="ui11_card">Preview</div>
+        <div class="ui-desc">Card tilt theo chuột, cảm giác rắn & có chiều sâu.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 Appeal -->
+  <section class="principle" id="p12">
+    <div class="stage-wrap">
+      <div class="stage-label">Classic demo</div>
+      <div class="stage" id="stage12">
+        <div id="charm12" style="width:70px;height:70px;border-radius:12px;background:linear-gradient(180deg,#dbeafe,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0f1724">OK</div>
+        <div class="helper">Appeal</div>
+      </div>
+      <div class="stage-label">Ứng dụng: tính hấp dẫn của UI</div>
+    </div>
+    <div class="content">
+      <h3 class="title">12. Appeal</h3>
+      <p class="explain">Tạo yếu tố có sức hút: dễ nhớ, dễ nhìn, thân thiện. UI: button/mascot khả ái, subtle animation để tăng conversion.</p>
+      <div class="ui-demo">
+        <button class="btn" id="ui12_like">Like</button>
+        <div class="ui-desc">Button có pulsing nhẹ & micro-interaction duyên dáng.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---------- GSAP animations for polished UI demos ---------- */
+gsap.registerPlugin(MotionPathPlugin);
+
+// accessibility: respect reduced motion
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce) {
+  // don't animate
+} else {
+
+  // 1 Squash & Stretch stage
+  const b1 = document.getElementById('ball1');
+  gsap.to(b1, { y:-60, duration:0.5, ease:'power2.out', yoyo:true, repeat:-1 });
+  gsap.to(b1, { scaleY:0.65, scaleX:1.18, duration:0.25, ease:'power2.inOut', yoyo:true, repeat:-1, delay:0.25 });
+  // ui button squash on click
+  const ui1Btn = document.getElementById('ui1_btn');
+  ui1Btn.addEventListener('click', ()=> {
+    gsap.fromTo(ui1Btn, {scale:1}, {scale:0.9, duration:0.08, yoyo:true, repeat:1, ease:'power2.out'});
+  });
+
+  // 2 Anticipation stage
+  const box2 = document.getElementById('box2');
+  gsap.to(box2, { x:-18, duration:0.38, ease:'sine.inOut', yoyo:true, repeat:-1});
+  // ui2 modal anticipation tilt
+  const ui2 = document.getElementById('ui2_btn');
+  ui2.addEventListener('click', ()=> {
+    gsap.timeline()
+      .to(ui2, { rotate:-8, duration:0.12, ease:'power2.out' })
+      .to(ui2, { rotate:0, duration:0.2, ease:'elastic.out(1,0.6)' });
+  });
+
+  // 3 Staging spotlight stage
+  const panel3 = document.getElementById('panel3');
+  gsap.fromTo(panel3, { scale:0.96, opacity:0.75 }, { scale:1.03, opacity:1, duration:1.8, yoyo:true, repeat:-1, ease:'sine.inOut' });
+  const ui3 = document.getElementById('ui3_card');
+  ui3.addEventListener('mouseenter', ()=> gsap.to(ui3, { scale:1.8, duration:0.28, ease:'power2.out' }) );
+  ui3.addEventListener('mouseleave', ()=> gsap.to(ui3, { scale:1, duration:0.28, ease:'power2.out' }) );
+
+  // 4 Straight Ahead / Pose: sequential steps highlight
+  const steps = document.querySelectorAll('#ui4_steps .step');
+  gsap.to(steps, {
+    backgroundColor:'#2563eb',
+    stagger: { each:0.18, yoyo:true, repeat:-1 },
+    duration:0.36,
+    ease:'none'
+  });
+  // dot4 continuous small move
+  gsap.to('#dot4', { x:140, duration:1.6, repeat:-1, yoyo:true, ease:'power1.inOut' });
+
+  // 5 Follow Through: arm swing + toast follow shadow
+  gsap.to('#arm5', { y:-34, duration:0.6, ease:'power3.out', yoyo:true, repeat:-1 });
+  gsap.to('#ui5_toast', { y:-6, boxShadow:'0 24px 48px rgba(2,6,23,0.08)', duration:1.2, yoyo:true, repeat:-1, ease:'sine.inOut' });
+
+  // 6 Slow In & Out: dot6 move
+  gsap.to('#dot6', { x:160, duration:1.4, repeat:-1, yoyo:true, ease:'power3.inOut' });
+  const ui6 = document.getElementById('ui6_btn');
+  ui6.addEventListener('mouseenter', ()=> gsap.to(ui6, { scale:1.1, duration:0.36, ease:'power2.out' }) );
+  ui6.addEventListener('mouseleave', ()=> gsap.to(ui6, { scale:1, duration:0.36, ease:'power2.out' }) );
+
+  // 7 Arc: ball path by motionPath
+  gsap.to('#ball7', {
+    duration:1.6, repeat:-1, ease:'sine.inOut',
+    motionPath: {
+      path:[ {x:-120,y:36}, {x:120,y:-36}, {x:0,y:0} ],
+      curviness:1.2
+    }
+  });
+  gsap.to('#ui7_tooltip', { y:-20, duration:1.6, repeat:-1, yoyo:true, ease:'sine.inOut' });
+
+  // 8 Secondary action: main + sec
+  gsap.to('#main8', { y:-46, duration:0.9, yoyo:true, repeat:-1, ease:'power2.out' });
+  gsap.to('#sec8', { rotation:18, duration:0.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:0.06 });
+  // avatar micro bounce
+  gsap.to('#ui8_avatar', { y:-6, duration:1.2, repeat:-1, yoyo:true, ease:'sine.inOut' });
+
+  // 9 Timing: progress bar with step timing feeling
+  gsap.to('#ui9_bar', { width:'78%', duration:1.6, ease:'power2.inOut', repeat:-1, yoyo:true });
+
+  // 10 Exaggeration: pop scale
+  gsap.to('#ex10', { scale:1.9, duration:0.44, yoyo:true, repeat:-1, ease:'back.inOut(3)' });
+  const ui10 = document.getElementById('ui10_pill');
+  ui10.addEventListener('click', ()=> {
+    gsap.fromTo(ui10, { scale:1 }, { scale:1.5, duration:0.28, ease:'elastic.out(1,0.5)', yoyo:true, repeat:1 });
+  });
+
+  // 11 Solid Drawing: rotate 3D subtle
+  gsap.to('#cube11', { rotationY:180, rotationX:50, duration:2.2, repeat:-1, yoyo:true, ease:'power2.inOut', transformPerspective:900 });
+  const ui11 = document.getElementById('ui11_card');
+  ui11.addEventListener('mousemove', (e) => {
+    const r = ui11.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    const rotY = (px - 0.5) * 100;
+    const rotX = (0.5 - py) * 8;
+    gsap.to(ui11, { rotationY: rotY, rotationX: rotX, duration:0.18, ease:'power2.out', transformPerspective:800 });
+  });
+  ui11.addEventListener('mouseleave', ()=> gsap.to(ui11, { rotationX:0, rotationY:0, duration:0.4, ease:'power2.out' }));
+
+  // 12 Appeal: pulsing
+  gsap.to('#charm12', { scale:1.06, duration:1.2, repeat:-1, yoyo:true, ease:'sine.inOut' });
+  const ui12 = document.getElementById('ui12_like');
+  ui12.addEventListener('mouseenter', ()=> gsap.to(ui12, { scale:1.04, duration:0.22 }));
+  ui12.addEventListener('mouseleave', ()=> gsap.to(ui12, { scale:1, duration:0.22 }));
+
+  // small interactive: like badge scale
+  const likeBtn = document.getElementById('ui12_like');
+  likeBtn.addEventListener('click', ()=> {
+    gsap.fromTo(likeBtn, { scale:1 }, { scale:1.12, duration:0.18, yoyo:true, repeat:1, ease:'back.out(2)' });
+  });
+
+} // end reduced motion guard
+
+// respect reduced motion
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+mq.addEventListener('change', e => {
+  if(e.matches) gsap.globalTimeline.pause();
+  else gsap.globalTimeline.play();
+});
+if(mq.matches) gsap.globalTimeline.pause();
+
+</script>
+</body>
+</html>
