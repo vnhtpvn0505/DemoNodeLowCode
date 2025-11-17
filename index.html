@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trình Tạo Mã CSS Grid + Giải thích Đơn vị</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f7f9;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .generator-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            flex: 1;
+            padding-right: 20px;
+            border-right: 1px solid #eee;
+        }
+
+        .control-group {
+            margin-top: 15px;
+            padding: 5px 0;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .controls label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .controls select, .controls input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        /* KHU VỰC GIẢI THÍCH ĐƠN VỊ MỚI */
+        #unit-explanation {
+            background-color: #e6f7ff;
+            border-left: 4px solid #1a73e8;
+            padding: 10px 15px;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+        #unit-explanation strong {
+            color: #1a73e8;
+        }
+
+        /* Tiêu đề mục con */
+        .item-control-header {
+            color: #d9534f;
+            font-size: 1.1em;
+            margin-top: 20px;
+        }
+        
+        .output-area {
+            flex: 2;
+        }
+        
+        /* KHU VỰC TÓM TẮT CHÚ THÍCH */
+        #summary-notes {
+            background-color: #e8f0fe; 
+            border: 1px solid #c8e0ff;
+            color: #1a73e8;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        /* STYLING CHO KHU VỰC XEM TRƯỚC GRID */
+        #grid-container {
+            height: 300px; 
+            width: 100%;
+            border: 3px dashed #3c7aed;
+            background-color: #f8f8f8;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: grid;
+        }
+
+        .grid-item {
+            background-color: #4a90e2;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #3b82d4;
+        }
+        
+        #item-1 {
+            background-color: #d9534f; 
+        }
+
+        /* STYLING CHO KHU VỰC MÃ */
+        pre {
+            background-color: #272822; 
+            color: #f8f8f2; 
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto; 
+            font-size: 0.9em;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Trình Tạo Mã CSS Grid 📐</h1>
+
+    <div class="generator-container">
+        <div class="controls">
+            <h2>Thuộc tính Grid Container</h2>
+
+            <div id="unit-explanation">
+                <span>
+                    <strong>**`fr`**</strong>: (Fraction) Chiếm một phần không gian **còn lại** sau khi các cột/hàng `px` và `auto` đã được tính. (Ví dụ: `1fr 2fr` nghĩa là cột thứ hai rộng gấp đôi cột thứ nhất).
+                </span>
+                
+            </div>
+
+            <div class="control-group">
+                <label for="grid-template-columns">grid-template-columns:</label>
+                <input type="text" id="grid-template-columns" value="1fr 1fr 1fr" placeholder="Ví dụ: 100px 1fr auto">
+            </div>
+
+            <div class="control-group">
+                <label for="grid-template-rows">grid-template-rows:</label>
+                <input type="text" id="grid-template-rows" value="1fr 1fr" placeholder="Ví dụ: 100px 50px 1fr">
+            </div>
+
+            <div class="control-group">
+                <label for="gap">gap (row-gap và column-gap):</label>
+                <input type="text" id="gap" value="10px" placeholder="Ví dụ: 10px 20px">
+            </div>
+
+           
+
+           
+            
+            <h2 class="item-control-header">Phân tích Element (Item 1)</h2>
+
+            <div class="control-group">
+                <label for="column-span">grid-column-span:</label>
+                <input type="number" id="column-span" min="1" value="1" title="Số cột mà Item 1 sẽ chiếm dụng">
+            </div>
+
+            <div class="control-group">
+                <label for="row-span">grid-row-span:</label>
+                <input type="number" id="row-span" min="1" value="1" title="Số hàng mà Item 1 sẽ chiếm dụng">
+            </div>
+
+        </div>
+
+        <div class="output-area">
+            <h2>Xem trước CSS Grid</h2>
+            <div id="grid-container">
+                <div class="grid-item" id="item-1">1 (Phân tích)</div>
+                <div class="grid-item">2</div>
+                <div class="grid-item">3</div>
+                <div class="grid-item">4</div>
+                <div class="grid-item">5</div>
+                <div class="grid-item">6</div>
+            </div>
+
+            <h2>Tóm tắt Cấu hình</h2>
+            <div id="summary-notes">
+                </div>
+            
+            <h2>Mã CSS được tạo</h2>
+            <pre id="generated-css-code">/* Mã CSS sẽ xuất hiện ở đây */</pre>
+
+            <h2>Mã HTML được tạo</h2>
+            <pre id="generated-html-code">/* Mã HTML sẽ xuất hiện ở đây */</pre>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu mô tả CSS chi tiết (Giữ nguyên)
+        const cssDescriptions = {
+            'grid-template-columns': 'Xác định số lượng và chiều rộng của các cột trong Grid. Sử dụng các đơn vị như px, %, auto, fr.',
+            'grid-template-rows': 'Xác định số lượng và chiều cao của các hàng trong Grid.',
+            'gap': 'Đặt khoảng cách giữa các ô (cột và hàng). Có thể dùng 1 giá trị (cho cả 2) hoặc 2 giá trị (row-gap column-gap).',
+            'justify-content': 'Căn chỉnh các cột (Grid Tracks) dọc theo trục ngang (main axis).',
+            'align-items': 'Căn chỉnh nội dung trong các ô dọc theo trục dọc (cross axis).',
+            'column-span': 'Item sẽ chiếm bao nhiêu cột (span X).',
+            'row-span': 'Item sẽ chiếm bao nhiêu hàng (span X).'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const gridContainer = document.getElementById('grid-container');
+            const itemToAnalyze = document.getElementById('item-1');
+            const generatedCssCode = document.getElementById('generated-css-code');
+            const generatedHtmlCode = document.getElementById('generated-html-code');
+            const summaryNotes = document.getElementById('summary-notes'); 
+            
+            const containerControls = document.querySelectorAll('.controls .control-group:not(.item-control-header) > input, .controls .control-group:not(.item-control-header) > select');
+            const itemControls = document.querySelectorAll('.controls input[id$="-span"]');
+            
+            const updateGrid = () => {
+                let containerCssProps = {};
+                let itemCssProps = {};
+                let summaryHTML = '<ul>';
+                
+                // 1. Cập nhật Container (cha)
+                containerControls.forEach(control => {
+                    const propertyName = control.id; 
+                    const propertyValue = control.value.trim(); 
+                    
+                    if (propertyValue) {
+                        gridContainer.style[propertyName] = propertyValue;
+                        containerCssProps[propertyName] = propertyValue;
+                        
+                        const cssDescription = cssDescriptions[propertyName] || 'Không có mô tả.';
+                        summaryHTML += `<li>[Container] <strong>${propertyName}</strong>: <code>${propertyValue}</code> ➡️ ${cssDescription}</li>`;
+                    }
+                });
+
+                // 2. Cập nhật Item (con)
+                itemControls.forEach(control => {
+                    const propertyName = control.id; 
+                    const propertyValue = control.value; 
+                    
+                    if (propertyName === 'column-span' && parseInt(propertyValue) > 0) {
+                        itemToAnalyze.style.gridColumn = `span ${propertyValue}`;
+                        itemCssProps['grid-column'] = `span ${propertyValue}`;
+                    } else if (propertyName === 'row-span' && parseInt(propertyValue) > 0) {
+                        itemToAnalyze.style.gridRow = `span ${propertyValue}`;
+                        itemCssProps['grid-row'] = `span ${propertyValue}`;
+                    }
+
+                    if (parseInt(propertyValue) > 0) {
+                         const cssDescription = cssDescriptions[propertyName] || 'Không có mô tả.';
+                         summaryHTML += `<li>[Item 1] <strong>${propertyName}</strong>: <code>${propertyValue}</code> ➡️ ${cssDescription}</li>`;
+                    }
+                });
+
+
+                summaryHTML += '</ul>';
+                summaryNotes.innerHTML = summaryHTML; 
+                
+                // 3. Tạo Mã CSS (Bao gồm cả Container và Item)
+                
+                // CSS Container
+                let cssString = `#grid-container {\n`;
+                cssString += `  display: grid;\n`; 
+                for (const [prop, value] of Object.entries(containerCssProps)) {
+                    const cssProp = prop.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
+                    cssString += `  ${cssProp}: ${value};\n`;
+                }
+                cssString += `}\n\n`;
+
+                // CSS Item 1
+                let hasItemProps = Object.keys(itemCssProps).length > 0;
+                if (hasItemProps) {
+                    cssString += `#item-1 {\n`;
+                    for (const [prop, value] of Object.entries(itemCssProps)) {
+                        const cssProp = prop.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
+                        cssString += `  ${cssProp}: ${value};\n`;
+                    }
+                    cssString += `}`;
+                }
+                
+                generatedCssCode.textContent = cssString;
+
+                // 4. Tạo Mã HTML (Giữ nguyên)
+                const htmlString = 
+`&lt;div id="grid-container"&gt;
+  &lt;div class="grid-item" id="item-1"&gt;1 (Phân tích)&lt;/div&gt;
+  &lt;div class="grid-item"&gt;2&lt;/div&gt;
+  &lt;div class="grid-item"&gt;3&lt;/div&gt;
+  &lt;div class="grid-item"&gt;4&lt;/div&gt;
+  &lt;div class="grid-item"&gt;5&lt;/div&gt;
+  &lt;div class="grid-item"&gt;6&lt;/div&gt;
+&lt;/div&gt;`;
+                
+                generatedHtmlCode.textContent = htmlString;
+            };
+            
+            // Lắng nghe sự kiện thay đổi
+            document.querySelectorAll('.controls select, .controls input').forEach(control => {
+                control.addEventListener('change', updateGrid);
+                control.addEventListener('input', updateGrid);
+            });
+
+            // Thiết lập trạng thái ban đầu
+            updateGrid();
+        });
+    </script>
+</body>
+</html>
